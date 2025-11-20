@@ -1,0 +1,8 @@
+requests
+feedparser
+pypdf
+google-generativeai
+python-dotenv
+fastapi
+uvicorn
+gunicorn

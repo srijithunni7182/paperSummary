@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Paper Digest</title>
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📰</text></svg>">
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Daily Paper Digest</h1>
+            <p class="subtitle">Your daily dose of AI research, summarized.</p>
+
+            <div class="controls">
+                <select id="category-select" class="category-select">
+                    <option value="cs.AI">Artificial Intelligence</option>
+                    <option value="cs.CV">Computer Vision</option>
+                    <option value="cs.LG">Machine Learning</option>
+                    <option value="cs.RO">Robotics</option>
+                    <option value="cs.CL">Computation and Language</option>
+                </select>
+            </div>
+        </header>
+
+        <main id="papers-grid" class="papers-grid">
+            <!-- Cards will be injected here -->
+            <div class="loader-container">
+                <div class="loader"></div>
+                <p class="loading-text">Fetching latest papers...</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+
+</html>
