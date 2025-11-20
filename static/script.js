@@ -63,6 +63,14 @@ function createPaperCard(paper, index, delay) {
     div.id = `card-${index}`;
     div.style.animationDelay = `${delay}s`;
 
+    // Add click handler to the whole card
+    div.onclick = (e) => {
+        // Prevent opening modal if clicking a link
+        if (e.target.closest('a')) return;
+        openModal(paper, index);
+    };
+    div.style.cursor = 'pointer';
+
     const date = new Date(paper.published).toLocaleDateString();
 
     div.innerHTML = `
@@ -72,23 +80,24 @@ function createPaperCard(paper, index, delay) {
         <div class="summary-container" id="summary-${index}">
             <div class="loading-summary">
                 <div class="mini-loader"></div>
-                <span>Generating summary...</span>
+                <span>Loading excerpt...</span>
             </div>
         </div>
         
         <div class="actions">
-            <button class="btn btn-sm btn-icon hidden" id="listen-${index}" onclick="speakSummary('${index}')">
-                <span>🔊</span> Listen
-            </button>
-            <a href="${paper.link}" target="_blank" class="btn btn-primary btn-sm">Read Paper</a>
+            <span class="read-more">Click to read more</span>
+            <a href="${paper.link}" target="_blank" class="btn btn-primary btn-sm">📄 Paper</a>
         </div>
     `;
+
+    // Store paper data for modal
+    div.dataset.paperData = JSON.stringify(paper);
+
     return div;
 }
 
 async function fetchSummary(paper, index) {
     const summaryContainer = document.getElementById(`summary-${index}`);
-    const listenBtn = document.getElementById(`listen-${index}`);
 
     try {
         const params = new URLSearchParams({
@@ -102,21 +111,17 @@ async function fetchSummary(paper, index) {
 
         const data = await response.json();
 
-        // Store summary text for TTS
+        // Store full summary in dataset
         summaryContainer.dataset.summary = data.summary;
 
-        // Format summary (newlines to <br>)
-        const formattedSummary = data.summary.replace(/\n/g, '<br>');
-
-        summaryContainer.innerHTML = `<div class="summary-text">${formattedSummary}</div>`;
-
-        // Show listen button
-        if (listenBtn) listenBtn.classList.remove('hidden');
+        // Show excerpt (first 150 chars)
+        const excerpt = data.summary.substring(0, 150) + (data.summary.length > 150 ? '...' : '');
+        summaryContainer.innerHTML = `<div class="summary-excerpt">${excerpt}</div>`;
 
     } catch (error) {
         summaryContainer.innerHTML = `
-            <div style="color: #ef4444; font-size: 0.9rem;">
-                Failed to load summary.
+            <div style="color: #ef4444; font-size: 0.8rem;">
+                ⚠️ Summary unavailable
             </div>
         `;
     }
@@ -145,4 +150,111 @@ function speakSummary(index) {
 
     window.speechSynthesis.speak(utterance);
     currentSpeech = index;
+}
+
+// Modal Logic
+const modal = document.getElementById('social-modal');
+const closeModal = document.querySelector('.close-modal');
+const modalSummary = document.getElementById('modal-summary');
+const modalSocials = document.getElementById('modal-socials');
+const modalTitle = document.getElementById('modal-title');
+
+if (closeModal) {
+    closeModal.addEventListener('click', () => {
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    });
+}
+
+window.addEventListener('click', (event) => {
+    if (event.target === modal) {
+        modal.classList.remove('show');
+        setTimeout(() => {
+            modal.classList.add('hidden');
+        }, 300);
+    }
+});
+
+async function openModal(paper, index) {
+    const card = document.getElementById(`card-${index}`);
+    const summaryContainer = document.getElementById(`summary-${index}`);
+
+    modal.classList.remove('hidden');
+    requestAnimationFrame(() => {
+        modal.classList.add('show');
+    });
+
+    modalTitle.innerText = paper.title;
+
+    // Load full summary
+    const fullSummary = summaryContainer.dataset.summary;
+    if (fullSummary) {
+        const formattedSummary = fullSummary.replace(/\n/g, '<br>');
+        modalSummary.innerHTML = formattedSummary;
+    } else {
+        modalSummary.innerHTML = `
+            <div class="loader-container">
+                <div class="loader"></div>
+                <p>Loading summary...</p>
+            </div>
+        `;
+
+        // Fetch summary if not loaded
+        try {
+            const params = new URLSearchParams({
+                pdf_link: paper.pdf_link,
+                title: paper.title,
+                abstract: paper.abstract
+            });
+            const response = await fetch(`/api/paper/summary?${params}`);
+            if (response.ok) {
+                const data = await response.json();
+                const formattedSummary = data.summary.replace(/\n/g, '<br>');
+                modalSummary.innerHTML = formattedSummary;
+            } else {
+                modalSummary.innerHTML = '<p style="color:#ef4444;">Failed to load summary.</p>';
+            }
+        } catch (error) {
+            modalSummary.innerHTML = '<p style="color:#ef4444;">Failed to load summary.</p>';
+        }
+    }
+
+    // Load socials
+    modalSocials.innerHTML = `
+        <div class="loader-container">
+            <div class="loader"></div>
+            <p>Searching for discussions...</p>
+        </div>
+    `;
+
+    try {
+        const response = await fetch(`/api/paper/socials?title=${encodeURIComponent(paper.title)}`);
+        if (!response.ok) throw new Error('Failed to fetch socials');
+
+        const data = await response.json();
+
+        if (data.length === 0) {
+            modalSocials.innerHTML = '<p style="text-align:center; color:#94a3b8;">No recent discussions found.</p>';
+            return;
+        }
+
+        modalSocials.innerHTML = data.map(item => `
+            <div class="social-item">
+                <a href="${item.link}" target="_blank">
+                    <span class="social-title">${item.title}</span>
+                    <p class="social-snippet">${item.snippet}</p>
+                    <span class="social-source">${item.source}</span>
+                </a>
+            </div>
+        `).join('');
+
+    } catch (error) {
+        modalSocials.innerHTML = `
+            <div style="text-align:center; color:#ef4444;">
+                <p>Failed to load discussions.</p>
+            </div>
+        `;
+    }
 }

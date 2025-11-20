@@ -1,7 +1,10 @@
 import feedparser
 import requests
 import os
+import logging
 from datetime import datetime
+
+logger = logging.getLogger(__name__)
 
 def get_latest_papers(limit=10, category="cs.AI"):
     """
@@ -15,12 +18,16 @@ def get_latest_papers(limit=10, category="cs.AI"):
         list: List of dicts containing paper metadata.
     """
     rss_url = f"http://export.arxiv.org/rss/{category}"
-    print(f"Fetching RSS feed from: {rss_url}")
+    logger.info(f"Fetching RSS feed from: {rss_url}")
     
-    feed = feedparser.parse(rss_url)
+    try:
+        feed = feedparser.parse(rss_url)
+    except Exception as e:
+        logger.error(f"Error parsing RSS feed: {str(e)}", exc_info=True)
+        return []
     
     if not feed.entries:
-        print("No entries found in RSS feed.")
+        logger.warning("No entries found in RSS feed.")
         return []
         
     papers = []
@@ -37,6 +44,7 @@ def get_latest_papers(limit=10, category="cs.AI"):
             "published": entry.published
         })
     
+    logger.info(f"Successfully fetched {len(papers)} papers from {category}")
     return papers
 
 def download_pdf(pdf_link, save_dir="papers"):
@@ -51,10 +59,10 @@ def download_pdf(pdf_link, save_dir="papers"):
     file_path = os.path.join(save_dir, filename)
     
     if os.path.exists(file_path):
-        print(f"File already exists: {file_path}")
+        logger.info(f"File already exists: {file_path}")
         return file_path
 
-    print(f"Downloading PDF from: {pdf_link}")
+    logger.info(f"Downloading PDF from: {pdf_link}")
     try:
         response = requests.get(pdf_link, stream=True)
         response.raise_for_status()
@@ -63,11 +71,11 @@ def download_pdf(pdf_link, save_dir="papers"):
             for chunk in response.iter_content(chunk_size=8192):
                 f.write(chunk)
                 
-        print(f"Downloaded to: {file_path}")
+        logger.info(f"Downloaded to: {file_path}")
         return file_path
         
     except Exception as e:
-        print(f"Error downloading PDF: {e}")
+        logger.error(f"Error downloading PDF from {pdf_link}: {str(e)}", exc_info=True)
         return None
 
 if __name__ == "__main__":

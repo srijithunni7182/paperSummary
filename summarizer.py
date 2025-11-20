@@ -1,6 +1,9 @@
 import os
+import logging
 import google.generativeai as genai
 from pypdf import PdfReader
+
+logger = logging.getLogger(__name__)
 
 def extract_text_from_pdf(pdf_path):
     """
@@ -11,9 +14,10 @@ def extract_text_from_pdf(pdf_path):
         text = ""
         for page in reader.pages:
             text += page.extract_text() + "\n"
+        logger.info(f"Successfully extracted {len(text)} characters from PDF")
         return text
     except Exception as e:
-        print(f"Error extracting text from PDF: {e}")
+        logger.error(f"Error extracting text from PDF {pdf_path}: {str(e)}", exc_info=True)
         return None
 
 def summarize_text(text):
@@ -22,7 +26,7 @@ def summarize_text(text):
     """
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        print("Error: GEMINI_API_KEY not found in environment variables.")
+        logger.error("GEMINI_API_KEY not found in environment variables")
         return None
         
     genai.configure(api_key=api_key)
@@ -36,10 +40,12 @@ def summarize_text(text):
             f"{text[:30000]}" # Truncate to avoid token limits if necessary
         )
         
+        logger.info("Sending request to Gemini API")
         response = model.generate_content(prompt)
+        logger.info("Successfully received summary from Gemini API")
         return response.text
     except Exception as e:
-        print(f"Error generating summary: {e}")
+        logger.error(f"Error generating summary with Gemini API: {str(e)}", exc_info=True)
         return None
 
 if __name__ == "__main__":

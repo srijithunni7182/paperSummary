@@ -6,3 +6,7 @@ python-dotenv
 fastapi
 uvicorn
 gunicorn
+ddgs
+pytest
+pytest-asyncio
+httpx
