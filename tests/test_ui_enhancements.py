@@ -88,6 +88,7 @@ class TestUIEnhancements:
         content = response.text
         assert '--accent-purple' in content  # New CSS variable
         assert '--accent-pink' in content  # New CSS variable
+        assert 'refresh-btn' in content  # Refresh button styles
         
         # Test JS
         response = client.get("/static/script.js")
@@ -96,6 +97,7 @@ class TestUIEnhancements:
         assert 'summary-excerpt' in content  # New excerpt class
         assert 'modal-summary' in content  # New modal element
         assert 'modal-socials' in content  # New modal element
+        assert 'refresh-btn' in content  # Refresh button reference
         
         # Test HTML
         response = client.get("/static/index.html")
@@ -103,6 +105,8 @@ class TestUIEnhancements:
         content = response.text
         assert 'modal-section summary' in content  # New modal section
         assert 'modal-section socials' in content  # New modal section
+        assert 'refresh-btn' in content  # Refresh button element
+        assert '🔄 Refresh' in content  # Refresh button text
     
     @patch('server.get_summary')
     @patch('server.download_pdf')

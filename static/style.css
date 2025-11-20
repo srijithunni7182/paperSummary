@@ -47,8 +47,15 @@ h1 {
 }
 
 @keyframes gradientShift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
+
+    0%,
+    100% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
 }
 
 .subtitle {
@@ -76,6 +83,41 @@ h1 {
 
 .category-select:hover {
     border-color: var(--accent-color);
+}
+
+.refresh-btn {
+    background: linear-gradient(135deg, var(--accent-color), var(--accent-purple));
+    color: white;
+    border: none;
+    padding: 0.5rem 1.25rem;
+    border-radius: 0.5rem;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+    transition: all 0.3s;
+    margin-left: 1rem;
+    box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+}
+
+.refresh-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(56, 189, 248, 0.5);
+}
+
+.refresh-btn:active {
+    transform: translateY(0);
+}
+
+.refresh-btn.loading {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.refresh-btn.loading::before {
+    content: '⏳';
+    margin-right: 0.5rem;
 }
 
 .papers-grid {
@@ -294,6 +336,7 @@ h1 {
         transform: translateY(0);
     }
 }
+
 /* Modal Styles */
 .modal {
     position: fixed;

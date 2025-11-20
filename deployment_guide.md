@@ -1,6 +1,6 @@
-# Deployment Guide
+# BrainBrew ☕ - Deployment Guide
 
-This application is containerized using Docker, making it easy to deploy to various cloud platforms like Render, Railway, Fly.io, or Google Cloud Run.
+This guide covers deploying BrainBrew to various platforms. like Render, Railway, Fly.io, or Google Cloud Run.
 
 ## Prerequisites
 

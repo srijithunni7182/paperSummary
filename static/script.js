@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const grid = document.getElementById('papers-grid');
     const categorySelect = document.getElementById('category-select');
+    const refreshBtn = document.getElementById('refresh-btn');
 
     // Initial load
     loadPapers(grid, categorySelect.value);
@@ -9,10 +10,22 @@ document.addEventListener('DOMContentLoaded', async () => {
     categorySelect.addEventListener('change', (e) => {
         loadPapers(grid, e.target.value);
     });
+
+    // Refresh button listener
+    refreshBtn.addEventListener('click', () => {
+        if (!refreshBtn.classList.contains('loading')) {
+            loadPapers(grid, categorySelect.value);
+        }
+    });
 });
 
 async function loadPapers(grid, category) {
-    // Show loader
+    const refreshBtn = document.getElementById('refresh-btn');
+
+    // Show loader and disable refresh button
+    refreshBtn.classList.add('loading');
+    refreshBtn.disabled = true;
+
     grid.innerHTML = `
         <div class="loader-container">
             <div class="loader"></div>
@@ -46,6 +59,10 @@ async function loadPapers(grid, category) {
             fetchSummary(paper, index);
         });
 
+        // Re-enable refresh button
+        refreshBtn.classList.remove('loading');
+        refreshBtn.disabled = false;
+
     } catch (error) {
         grid.innerHTML = `
             <div style="grid-column: 1/-1; text-align: center; color: #ef4444;">
@@ -54,6 +71,10 @@ async function loadPapers(grid, category) {
                 <p style="font-size: 0.9rem; opacity: 0.8;">${error.message}</p>
             </div>
         `;
+
+        // Re-enable refresh button even on error
+        refreshBtn.classList.remove('loading');
+        refreshBtn.disabled = false;
     }
 }
 

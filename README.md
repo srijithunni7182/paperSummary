@@ -1,6 +1,6 @@
-# Daily Paper Digest 📰
+# BrainBrew ☕
 
-A beautiful, AI-powered tool that fetches the latest research papers from Arxiv, generates concise summaries using Google Gemini, and presents them in a modern card-deck interface.
+Your daily dose of research - a beautiful, AI-powered tool that fetches the latest research papers from Arxiv, generates concise summaries using Google Gemini, and presents them in a modern, fun interface.
 
 ## Features
 
@@ -15,7 +15,7 @@ A beautiful, AI-powered tool that fetches the latest research papers from Arxiv,
 1.  **Clone the repository**:
     ```bash
     git clone <your-repo-url>
-    cd PaperReader
+    cd BrainBrew
     ```
 
 2.  **Create a virtual environment**:
